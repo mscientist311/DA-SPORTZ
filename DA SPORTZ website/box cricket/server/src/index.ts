@@ -12,7 +12,9 @@ const adminWhatsAppNumber = process.env.ADMIN_WHATSAPP_NUMBER?.trim() || '+10000
 const venueName = 'OVERTHROW BOX CRICKET (A UNIT OF DA SPORTZ)'
 const venueAddress = 'Chanakyapuri Colony, Safilguda Railway Station, Malkajgiri, Hyderabad, Telangana 500047'
 const venueMapsUrl = 'https://www.google.com/maps/search/?api=1&query=DA+SPORTZ%2C+Chanakyapuri+Colony%2C+Safilguda+Railway+Station%2C+Malkajgiri%2C+Hyderabad%2C+Telangana+500047'
-const database = new BookingStore(process.env.DATABASE_PATH ?? 'data/cricket.sqlite')
+const database = new BookingStore(
+  process.env.DATABASE_PATH ?? (process.env.VERCEL ? '/tmp/cricket.sqlite' : 'data/cricket.sqlite'),
+)
 const provider = (process.env.WHATSAPP_PROVIDER ?? 'mock') as WhatsAppProvider
 const whatsapp = new WhatsAppService({
   provider,
@@ -172,7 +174,11 @@ app.use((error: unknown, _request: Request, response: Response, _next: NextFunct
   return response.status(500).json({ error: 'An unexpected server error occurred.' })
 })
 
-app.listen(port, () => console.info(`Booking API listening on http://localhost:${port} (${provider} WhatsApp mode)`))
+if (!process.env.VERCEL) {
+  app.listen(port, () => console.info(`Booking API listening on http://localhost:${port} (${provider} WhatsApp mode)`))
+}
+
+export default app
 
 function requireAdmin(request: Request, response: Response, next: NextFunction): void {
   const supplied = request.header('x-admin-token') ?? ''
